@@ -28,6 +28,8 @@
 
 ## Immediate unresolved issue
 
+Update November 28: the search fix is now deployed and verified in the authenticated live host studio. See LAUNCH.md for current launch gates. The notes below describe the original issue, now resolved by metadata-only search. Current deployed application commit is eb6a1b3; hosted health returned 200. Auto-deployment did not start after CI passed; user manually deployed latest commit. No test recording was added and no quiz was published during search verification.
+
 - Hosted YouTube song search is slow and fails with: `YouTube search failed. Check yt-dlp installation or paste a video link directly.`
 - No fix has been written or deployed yet. Working tree was clean before this handoff.
 - src/server/sources.ts searchYoutube uses yt-dlp ytsearch3, --dump-single-json, --skip-download, but fully extracts each video. Timeout is 60 seconds. Raw error is swallowed, and current Render logs show no useful search diagnostics.

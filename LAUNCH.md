@@ -16,12 +16,12 @@ Reviewed November 28, 2026. This is a small community launch with free-service a
 - Two audio conversions and associated cleanup jobs completed. Audio bucket is private.
 - Existing isolated suite: 38 passing tests, including full grading lifecycle, private answers, host access, retention, and embedded database restore.
 - User verified live signup and confirmation; Gmail delivered to spam. Inbox delivery to other users is not guaranteed.
-- Search change uses metadata-only yt-dlp results instead of extracting every video's player/formats. Local real-network search returned three matches in about three seconds. Hosted verification is still required after deployment.
+- Search change uses metadata-only yt-dlp results instead of extracting every video's player/formats. Local real-network search returned three matches in about three seconds. Render deployment eb6a1b3 is live; /api/health returned 200, and authenticated hosted search returned three results for Daft Punk Get Lucky. No recording was added and no quiz was published in that verification.
 - Startup configuration now matches next start; unused standalone output setting removed.
 
 ## Required before inviting the full group
 
-1. Verify the new CI build and Render deploy, /api/health, and an authenticated hosted search. Cloud YouTube requests may still fail even when local search succeeds. Direct video links or authorized audio uploads are fallback paths.
+1. Deployment, health, and authenticated search passed. Automatic delivery did not pick up the pushed commits despite the configured checksPass setting; user manually deployed latest commit. Investigate the GitHub-to-Render connection before relying on automatic releases. Cloud YouTube requests can still fail for individual recordings; direct links or authorized audio uploads are fallback paths.
 2. Complete one hosted quiz on desktop and phone: create draft, import audio, wait for worker, preview, publish, submit as player, grade as host, release results. Check that a player cannot open host-only pages or see answers before release.
 3. Check password reset with an email account controlled by the tester. Do not send messages to other people as part of automated verification.
 4. Review three pending email jobs left from November 20 before enabling WORKER_SEND_EMAILS. Do not blindly flush this backlog. Inspect event type and current relevance; obtain explicit approval before sending notifications or discarding queued jobs.
