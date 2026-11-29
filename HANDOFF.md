@@ -1,5 +1,9 @@
 # NeedleDrop handoff — November 20, 2026
 
+## Local worker paused at owner request
+
+The Windows scheduled task `NeedleDrop local worker` is disabled at the owner's request because recurring PowerShell popups were disruptive. Keep it paused until development resumes. Before re-enabling it, fix the console-window flash; the existing action already uses PowerShell `-WindowStyle Hidden` but still appears to flash. Resume with `Enable-ScheduledTask -TaskName 'NeedleDrop local worker'` and optionally `Start-ScheduledTask -TaskName 'NeedleDrop local worker'` when the owner returns to development. Website hosting stays live; processing, notifications, and cleanup wait while the worker is paused. Email sending remains separately disabled.
+
 ## Current deployment
 
 - Repository: https://github.com/ewalter5/NeedleDrop (main).
