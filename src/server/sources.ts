@@ -103,6 +103,9 @@ export async function searchYoutube(query: string) {
         '--no-cache-dir',
         '--no-playlist',
         '--skip-download',
+        // Search needs titles and URLs, not formats or player extraction for
+        // every match. Download validation happens later on the local worker.
+        '--flat-playlist',
         '--dump-single-json',
         '--js-runtimes',
         'node',
@@ -113,24 +116,48 @@ export async function searchYoutube(query: string) {
         '--',
         `ytsearch3:${query}`,
       ],
-      { timeout: 60000, maxBuffer: 8 * 1024 * 1024, windowsHide: true },
+      { timeout: 30000, maxBuffer: 8 * 1024 * 1024, windowsHide: true },
     );
     const data = JSON.parse(stdout);
     return {
       matches: (data.entries || [])
-        .filter((e: { id?: string; is_live?: boolean }) => e.id && !e.is_live)
-        .map((e: { id: string; title: string; channel?: string; duration?: number }) => ({
-          url: youtubeUrl(`https://www.youtube.com/watch?v=${e.id}`),
-          title: e.title,
-          channel: e.channel || '',
-          duration: e.duration,
-          song: songDetails(e),
-        })),
+        .filter(
+          (e: { id?: string; is_live?: boolean; live_status?: string }) =>
+            e.id && !e.is_live && !['is_live', 'is_upcoming'].includes(e.live_status || ''),
+        )
+        .map(
+          (e: {
+            id: string;
+            title: string;
+            channel?: string;
+            uploader?: string;
+            duration?: number;
+          }) => ({
+            url: youtubeUrl(`https://www.youtube.com/watch?v=${e.id}`),
+            title: e.title,
+            channel: e.channel || e.uploader || '',
+            duration: e.duration,
+            song: songDetails(e),
+          }),
+        ),
     };
-  } catch {
+  } catch (error) {
+    const failure = error as { code?: string; killed?: boolean; stderr?: string };
+    const reason =
+      failure.code === 'ENOENT'
+        ? 'tool_missing'
+        : failure.killed
+          ? 'timeout'
+          : /429|403|sign in|not a bot|too many requests/i.test(failure.stderr || '')
+            ? 'upstream_rejected'
+            : 'upstream_failed';
+    // Do not log the command, search terms, environment, or raw upstream output.
+    console.warn('YouTube search failed', { reason });
     throw new HttpError(
       502,
-      'YouTube search failed. Check yt-dlp installation or paste a video link directly.',
+      reason === 'timeout'
+        ? 'YouTube search timed out. Try again or paste a YouTube video link directly.'
+        : 'YouTube search is unavailable. Try again later or paste a YouTube video link directly.',
     );
   }
 }
